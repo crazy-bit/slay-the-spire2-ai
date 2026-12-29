@@ -148,6 +148,11 @@ class Program
 
             case "get_map":
                 return sim.GetFullMap();
+            case "export_map":
+                return sim.ExportMap();
+            case "resume_map":
+                return sim.LoadSave(cmd.GetProperty("payload").GetString()!,
+                    cmd.GetProperty("lang").GetString() ?? "en");
 
             case "quit":
                 sim.CleanUp();

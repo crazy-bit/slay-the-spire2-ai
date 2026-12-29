@@ -494,6 +494,14 @@ public class RunSimulator
     }
 
     // ─── Game actions ───
+    public Dictionary<string, object?> ExportMap()
+    {
+        if (_runState?.CurrentRoom is not MapRoom room || _runState.CurrentActIndex is not (1 or 2))
+            return Error("Expected an Act 2 or 3 map decision");
+        var save = RunManager.Instance.ToSave(room);
+        return new() { ["type"] = "map_save", ["payload"] = SaveManager.ToJson(save) };
+    }
+
     public Dictionary<string, object?> LoadSave(string saveJson, string lang = "en")
     {
         try
@@ -3070,6 +3078,7 @@ public class RunSimulator
         // Patch TalkCmd.Play to a no-op (issue #64). Monster speech-bubble VFX during
         // moves (e.g. BygoneEffigy.WakeMove) NRE in headless and break the enemy turn.
         PatchTalkCmd();
+        HeadlessAudio.Install();
 
         // Initialize localization system (needed for events, cards, etc.)
         InitLocManager();

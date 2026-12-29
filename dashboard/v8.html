@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpirePilot Lab · V8 独立评估</title>
+<style>
+:root{color-scheme:dark;--paper:#0a1019;--pane:#111b28;--ink:#eef4fc;--dim:#9eaec3;--edge:#283749;--mint:#63e2bf;--blue:#7eb9ff;--gold:#efbd77;--loss:#ff938b}
+*{box-sizing:border-box}body{background:var(--paper);color:var(--ink);margin:0;font:14px/1.65 'Segoe UI','Microsoft Yahei',sans-serif;font-variant-numeric:tabular-nums}
+header{border-bottom:1px solid var(--edge)}main,nav{width:min(1176px,93%);margin:auto}
+nav,.line,.row,.pair,.brand{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+nav{min-height:66px;padding:10px 0}.brand{margin-right:auto;font-size:19px;gap:6px;font-weight:700;letter-spacing:-.5px}svg{display:block}a{color:var(--dim);text-decoration:none}a:hover,em,.up{color:var(--mint)}em{font-style:normal}.down{color:var(--loss)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,38px);line-height:1.25;letter-spacing:-1px}h2{font-size:19px;letter-spacing:.15px}h3{font-size:14px;color:var(--dim);font-weight:500}
+.intro{padding:34px 0 24px}.intro p{margin-top:8px}.line{justify-content:space-between;gap:12px}small,p,summary,footer{color:var(--dim);font-size:13px}.chip{font-size:12px;border:1px solid #345754;background:#152c2e;color:var(--mint);border-radius:20px;padding:4px 13px}
+section,article{background:var(--pane);border:1px solid var(--edge);border-radius:15px;padding:22px;min-width:0}
+section,.grid,.hero{margin-bottom:18px}.grid,.hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.hero{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hero article{position:relative;overflow:hidden}.hero article:last-child{background:linear-gradient(125deg,#143332,#11212b);border-color:#2d5554}
+.num{font-size:38px;letter-spacing:-1px;font-weight:650;line-height:1.5}.num small{margin-left:10px;letter-spacing:0}.bar{display:flex;height:9px;background:#28384a;border-radius:4px;overflow:hidden;margin:14px 0}.bar i{display:block;height:100%}
+select,button,input{font:inherit;color:inherit;max-width:100%;min-width:0;border:1px solid #34485f;border-radius:7px;background:#0c1521;padding:7px 11px}
+button,select,summary,input[type=range]{cursor:pointer}button:hover{border-color:var(--mint)}button:disabled{opacity:.4;cursor:default}
+input[type=range]{accent-color:var(--mint);width:100%;margin:4px 0;padding:0}
+table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right}td,th{border-bottom:1px solid var(--edge);padding:11px 9px}th{font-weight:500;color:var(--dim);font-size:13px}td:first-child,th:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}.table{overflow:auto;margin:14px 0}tbody tr:hover{background:#172536}
+.chart{margin:14px 0}.chart svg{width:100%;height:auto}.big{font-size:23px;font-weight:600;margin:5px 0}.note{margin-top:13px;border-top:1px solid var(--edge);padding-top:12px}
+#track{margin:14px 0 6px;cursor:crosshair}#track svg{width:100%;height:106px}.board{min-height:118px;padding:16px 18px;border-radius:10px;background:#0b141f;margin:15px 0;overflow-wrap:anywhere}
+.pair{gap:7px}.row{gap:10px}.muted{color:var(--dim)}#filter{width:165px}.mono{font:13px Consolas,monospace}footer{padding:4px 0 36px}.warn{color:var(--gold);overflow-wrap:anywhere}.gap{margin-top:14px}
+@media(max-width:760px){nav{gap:12px;font-size:13px}.brand{width:100%}.hero,.grid{grid-template-columns:1fr;gap:10px}section,article{padding:16px}.hero .num{font-size:29px}.hero article{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px}.hero p{grid-column:1/-1}.intro{padding-top:22px}.line{align-items:flex-start}.big{font-size:19px}.pair,.row{max-width:100%}.chart svg{min-height:86px}#game{width:100%}}
+</style></head><body>
+<header><nav><span class="brand"><svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true"><path fill="#63e2bf" d="M2 30 16 2l4 9-10 19zM14 30l8-15 8 15z"/></svg>SpirePilot <em>Lab</em></span>
+<a id="home" href="/" hidden>训练总览</a><a href="#compare">独立测试</a><a href="#replay">对局回放</a><a href="#fit">模型训练</a><a href="#games">种子明细</a></nav></header>
+<main>
+<div class="intro line"><div><h1>V8 独立评估</h1><p>铁甲战士 · 进阶 0　/　第一幕起步　/　同种子对照</p></div><div class="pair"><span class="chip" id="state">正在读取</span><button id="refresh" hidden>刷新</button></div></div>
+<p id="error" class="warn" role="status"></p>
+<div class="hero" id="hero"></div>
+<section id="compare"><div class="line"><h2>同种子表现</h2><span id="scope" class="muted"></span></div>
+<div id="results"></div><div id="trial"></div><details class="note"><summary>统计口径与中断记录</summary>
+<p>顶部按全部已记录尝试计算通关比例，中断不算胜利。配对表仅包含三组都正常结束的种子。累计楼层按每幕偏移 17 层计算，最终首领按第三幕首领战实际出牌决策计数。搜索在隔离的游戏进程中尝试同一种子的不同打法，提前看到战斗结果。搜索副本不算独立对局。</p><div id="errors"></div></details></section>
+<section id="replay" hidden><div class="line"><h2>对局回放</h2><select id="game" aria-label="选择回放"></select></div>
+<div class="board" id="step"></div>
+<div class="line"><small>生命值随行动变化</small><small id="pos"></small></div><div id="track"></div><input id="scrub" type="range" min="1" value="1" aria-label="行动进度">
+<div class="line gap"><div class="pair"><button id="prev">上一步</button><button id="play">播放</button><button id="next">下一步</button></div><div class="pair"><button id="start">开局</button><button id="boss">最终首领</button><button id="end">最后一步</button></div></div>
+<p class="note">按实际执行日志逐步回放。生命值包含行动结算后的变化。紫色标记表示搜索改变了融合策略的默认选择。</p></section>
+<section id="fit"><div class="line"><h2>训练样本</h2><small>从 V7 权重开始 · 按来源种子拆分</small></div><div id="samples"></div></section>
+<div class="grid"><article id="bc"></article><article id="deck"></article></div>
+<section id="games" hidden><div class="line"><h2>种子明细</h2><div class="pair"><input type="search" id="filter" placeholder="搜索种子编号" aria-label="搜索种子"><select aria-label="筛选同种子结果" id="kind"><option>全部配对</option><option>任一组通关</option><option>搜索走得更远</option><option>搜索走得更近</option><option>搜索到达最终首领</option></select></div></div><div class="table" id="detail"></div>
+<div class="line"><small id="page"></small><div class="pair"><button id="back">上一页</button><button id="forward">下一页</button></div></div></section>
+<footer>SpirePilot Lab　/　V8 · 离线规则评估　/　搜索与融合的楼层差按相同种子计算</footer>
+</main><script src="/v8.js"></script></body></html>

@@ -1,10 +1,24 @@
-# SpirePilotLab · V1 / V2
+# SpirePilotLab · V9
 
-本机 Windows 单人强化学习环境。V1 让 Python 通过 JSON 管道驱动游戏规则。V2 为每个活跃对局分配独立的 .NET 进程，提供批量操作和并行基准测试。无需游戏窗口、桌面操作、显卡、SpireNet 权重或 AIAdvisor。没有训练神经网络。
+[V9 搜索蒸馏、首领 PPO 与四组独立测试](DISTILLATION.md) · [本机 V9 看板](http://127.0.0.1:8793/v9)
+
+[V8 示范采集、卡组估值、融合搜索与复现](FUSION.md) · [本机 V8 测试与回放](http://127.0.0.1:8792/v8)
+
+[V7 第三幕训练、前瞻搜索和独立测试](ENDGAME.md) · [本机 V7 看板](http://127.0.0.1:8791/?run=iron-a0-v7)
+
+[V6 第二幕专项与存档校验](PRACTICE.md) · [本机 V6 看板](http://127.0.0.1:8791/?run=iron-a0-v6)
+
+[V5 分层策略、训练与决策回放](HIERARCHY.md) · [本机 V5 看板](http://127.0.0.1:8791/?run=iron-a0-v5)
+
+[V4 课程学习实验与复现步骤](CURRICULUM.md) · [本机 V4 看板](http://127.0.0.1:8791/?run=iron-a0-v4)
+
+本机 Windows 单人强化学习环境。V1 让 Python 通过 JSON 管道驱动游戏规则。V2 为每个活跃对局分配独立的 .NET 进程，提供批量操作和并行基准测试。无需游戏窗口、桌面操作、显卡、SpireNet 权重或 AIAdvisor。V3 使用随机初始化的 Transformer 和 PPO 做在线强化学习。训练和固定种子评估见 [V3 训练指南](TRAINING.md)。
+
+[实时训练看板、暂停和续训说明](MONITOR.md)
 
 ## 快速开始
 
-在 Windows PowerShell 中克隆仓库，把 --game 参数改为本机的游戏安装目录。首次构建完成后，可以直接运行示例和测试。
+在 PowerShell 中解压源码包并进入工程根目录，或使用下方 Git 命令获取远程版本。把 --game 参数改为本机的游戏安装目录。首次构建完成后，可以直接运行示例和测试。
 
 ```powershell
 git clone https://github.com/crazy-bit/slay-the-spire2-ai.git
@@ -19,7 +33,7 @@ python -m spirelab.bench --workers 1 4 8 --episodes 8 --output reports/quick.jso
 
 ## 环境要求与重新构建
 
-依赖 Windows x64、Python 3.11+、.NET 9 SDK 和正版游戏。无需 pip 安装。已测游戏 v0.111.1，commit cc1f9462。游戏更新后先关闭本工程启动的环境，重新构建并重跑测试。不同版本的游戏 API 可能需要适配。
+依赖 Windows x64、Python 3.11+、.NET 9 SDK 和正版游戏。运行 V1/V2 无需 pip 安装，V3 另需 PyTorch 和 NumPy。已测游戏 v0.111.1，commit cc1f9462。游戏更新后先关闭本工程启动的环境，重新构建并重跑测试。不同版本的游戏 API 可能需要适配。
 
 ```powershell
 python setup_lab.py --game 'C:\Program Files (x86)\Steam\steamapps\common\Slay the Spire 2'

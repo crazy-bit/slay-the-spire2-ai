@@ -19,3 +19,6 @@ local.json
 .env
 .env.*
 .venv/
+
+/runs/
+*.tmp

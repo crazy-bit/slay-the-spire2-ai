@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分层策略回放 · SpirePilot Lab</title>
+<style>
+*{box-sizing:border-box}body{background:#0a101a;color:#e9f0fc;margin:0;font:15px/1.6 "Segoe UI","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums;color-scheme:dark}
+main{width:min(1100px,94%);margin:30px auto 50px}header,.sub,.tools,.row,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{font-weight:650;letter-spacing:1px;color:#69e0bb}header span:last-child,.muted,p,small{color:#9fb1c7;font-weight:400;letter-spacing:0}h1{margin:26px 0 2px;font-size:clamp(24px,3.4vw,36px)}h2{font-size:19px;margin:0}p{margin:6px 0 18px}
+section,.tools{background:#121c2a;border:1px solid #233449;border-radius:14px;padding:22px}
+.tools{margin:20px 0 16px;padding:14px 18px}.tools div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button,select{font:inherit;border:1px solid #30445b;border-radius:7px;background:#192838;padding:6px 13px;cursor:pointer;color:#e8f1ff}
+button:hover{background:#203a49}button:disabled{opacity:.36;cursor:default}input{accent-color:#5ee0bc}input[type=range]{width:100%;margin:8px 0 1px;cursor:pointer}
+label{cursor:pointer}article{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,2fr);gap:16px}
+#role{font-size:13px;background:#1e3540;color:#6ce4c0;border-radius:5px;padding:3px 8px}#context{font-size:19px;font-weight:650;margin:12px 0}.row{padding:10px 0;border-bottom:1px solid #253145}
+.note{color:#adbed2;font-size:14px;margin:20px 0 0}#choice{font-size:20px;color:#63e6bd;font-weight:650;margin:16px 0 0;overflow-wrap:anywhere}
+#options{max-height:480px;overflow:auto}.legend{justify-content:flex-start;color:#9fb1c7;font-size:13px}
+i{height:8px;width:8px;border-radius:4px;display:inline-block;margin-right:5px;background:#64dfb9}i.old{background:#75acff}
+.card{padding:12px 0;border-top:1px solid #243446;overflow-wrap:anywhere}.bar{display:grid;grid-template-columns:25px auto 58px;gap:10px;align-items:center;margin-top:4px;font-size:13px;color:#b1c1d5;text-align:right}
+.bar div{background:#1e2e43;border-radius:4px;overflow:hidden}.bar b{background:#62dcb6;display:block;height:7px;border-radius:4px}.bar.old b{background:#75acff}
+#stats{color:#67dfb9}#step{min-width:95px;text-align:center}#foes{margin-top:15px;color:#d8e5f6}#foes div{margin:7px 0}
+@media(max-width:760px){main{margin-top:16px}section{padding:16px}article{grid-template-columns:1fr}.tools{padding:12px}.tools div{gap:6px}button,select{padding:6px 10px}}
+</style></head><body><main>
+<header><span>SPIREPILOT LAB　/　V5</span><span id="seed"></span></header>
+<h1>同一局面，两版模型怎么选？</h1>
+<div class="sub"><span id="run"></span><strong id="stats"></strong></div>
+<p>V5 选择得分最高的动作并推进对局。V4 只在相同局面下打分。百分比表示模型对各个合法动作的相对偏好，不能解读为胜率。</p>
+<div class="tools">
+ <div><select id="filter" aria-label="筛选模块"><option value="">全部模块</option><option value="combat">战斗</option><option value="deck">构筑</option><option value="route">路线</option></select>
+ <label><input id="diff" type="checkbox"> 只看分歧</label></div>
+ <div><button id="prev">← 上一步</button><b id="step"></b><button id="next">下一步 →</button></div>
+ <input type="range" id="slider" min="0" value="0" aria-label="筛选范围内的决策序号">
+</div>
+<p id="empty" hidden>没有匹配的决策，请调整筛选条件。</p>
+<article id="panel">
+ <section><div class="sub"><b id="role"></b><small id="index"></small></div><div id="context"></div>
+ <div id="state"></div><div id="foes"></div></section>
+ <section><div class="sub"><h2>动作偏好</h2><div class="legend"><span><i></i>V5 分层策略</span><span><i class="old"></i>V4 对照</span></div></div>
+ <div id="choice"></div><p id="other"></p><p id="plan" style="color:#ffc672"></p><div id="options"></div></section>
+</article>
+<p class="note">用左右方向键切换决策。筛选后滑块仅遍历匹配项。两版分歧按最高分动作的索引统计，相同牌名的不同手牌位置也会分开计数。敌人伤害取自当前显示的意图。</p>
+</main>
+<script type="application/json" id="data">__REPORT__</script><script>
+const $=id=>document.getElementById(id),r=JSON.parse($('data').textContent),rows=r.rows;
+const names={combat:'战斗',deck:'构筑',route:'路线'},room={Map:'地图',Monster:'普通战',Elite:'精英',Boss:'首领',Event:'事件',Treasure:'宝箱',RestSite:'营火',Shop:'商店'};
+function add(node,tag,t,cls){const e=document.createElement(tag);e.textContent=t||'';if(cls)e.className=cls;node.append(e);return e}
+$('seed').textContent='种子 '+r.seed;
+$('run').textContent=rows.length+' 步 · '+r.result+(r.act?' · 第 '+r.act+' 幕第 '+r.floor+' 层':'')+(r.error?' · '+r.error:'');
+$('stats').textContent=rows.filter(x=>x.pick!==x.other).length+' 次分歧 / '+rows.filter(x=>x.actions.length>1).length+' 次多选项决策';
+let pos=0,pool=[];
+function refresh(){
+ pool=rows.filter(x=>(!$('diff').checked||x.pick!==x.other)&&(!$('filter').value||x.role===$('filter').value));
+ pos=0;$('slider').max=Math.max(0,pool.length-1);show()
+}
+function show(){
+ $('panel').style.display=pool.length?'grid':'none';$('empty').hidden=!!pool.length;
+ $('slider').disabled=pool.length<2;$('slider').value=pos;$('prev').disabled=pos===0;$('next').disabled=pos>=pool.length-1;
+ $('step').textContent=(pool.length?pos+1:0)+' / '+pool.length;if(!pool.length)return;
+ const x=pool[pos];$('index').textContent='原局第 '+x.i+' 步';$('role').textContent=names[x.role]+'模块';
+ $('context').textContent='第 '+x.act+' 幕 · 第 '+x.floor+' 层';
+ $('state').replaceChildren();$('foes').replaceChildren();
+ for(const [k,v] of [['房间',room[x.room]||x.room],['回合',x.round],['生命',x.hp+' → '+x.after],['格挡',x.block],['能量',x.energy],['金币',x.gold]]){
+  if(v==null)continue;const row=add($('state'),'div','','row');add(row,'span',k,'muted');add(row,'b',String(v))
+ }
+ for(const f of x.foes)add($('foes'),'div',f.name+' · 生命 '+f.hp+' · 意图伤害 '+f.attack);
+ $('choice').textContent='V5　'+x.actions[x.pick];
+ $('plan').textContent=x.plan?'前瞻调整 · '+({finish:'预计击倒全部敌人',survive:'避免预计致命伤害',defend:'减少预计伤害'})[x.plan.reason]+'。估算顺序为 '+x.plan.line.map(i=>x.actions[i]).join(' → ')+'。每次出牌后重新计算。':'';
+ $('other').textContent=x.pick===x.other?'V4 选择相同':'V4　'+x.actions[x.other];
+ $('options').replaceChildren();$('options').scrollTop=0;
+ for(const i of x.actions.map((_,i)=>i).sort((a,b)=>x.a[b]-x.a[a])){
+  const card=add($('options'),'div','','card');add(card,'strong',x.actions[i]);
+  for(const [m,p] of [['V5',x.a[i]],['V4',x.b[i]]]){
+   const line=add(card,'div','','bar'+(m==='V4'?' old':''));add(line,'span',m);
+   add(add(line,'div'),'b').style.width=p*100+'%';add(line,'span',(p*100).toFixed(1)+'%')
+  }
+ }
+}
+$('slider').oninput=()=>{pos=Number($('slider').value);show()};
+$('prev').onclick=()=>{pos--;show()};$('next').onclick=()=>{pos++;show()};
+$('diff').onchange=$('filter').onchange=refresh;
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;
+ if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()});
+refresh()
+</script></body></html>

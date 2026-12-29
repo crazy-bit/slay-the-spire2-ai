@@ -4,6 +4,8 @@ namespace Godot;
 
 public class GodotObject
 {
+    public Variant CallDeferred(StringName method, params Variant[] args) => default;
+    public Error Connect(StringName signal, Callable callable, uint flags = 0) => Error.Ok;
     public class SignalName { }
 
     public static bool IsInstanceValid(GodotObject? obj) => obj != null;
@@ -50,6 +52,7 @@ public class Node : GodotObject
     public virtual StringName Name { get; set; } = "";
 
     public Node? GetParent() => _parent;
+    public int GetIndex(bool includeInternal = false) => _parent?._children.IndexOf(this) ?? -1;
 
     public Godot.Collections.Array<Node> GetChildren(bool includeInternal = false)
     {
@@ -90,7 +93,6 @@ public class Node : GodotObject
     public bool IsInsideTree() => false;
     public int GetChildCount(bool includeInternal = false) => _children.Count;
 
-    public void CallDeferred(StringName method, params Variant[] args) { }
 
     public virtual void _Ready() { }
     public virtual void _EnterTree() { }
