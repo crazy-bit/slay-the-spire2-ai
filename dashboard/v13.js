@@ -56,7 +56,7 @@ async function refresh(){
     const r=await fetch('/api/v13',{cache:'no-store'});
     if(!r.ok) throw Error();
     render(await r.json());
-  }catch{$('state').textContent='暂时无法更新，请检查本机服务';}
+  }catch{$('state').textContent='暂时无法更新，请检查看板服务';}
 }
 $('refresh').onclick=refresh;
 $('filter').oninput=$('scope').onchange=()=>{page=0;games();};

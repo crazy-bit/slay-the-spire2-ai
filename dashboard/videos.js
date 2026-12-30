@@ -96,7 +96,7 @@ async function load(){
       select(items.find(v=>v.id===location.hash.slice(1))||items.find(v=>v.id===current?.id)||items[0]);
       renderList();
     }else{player.pause();player.removeAttribute('src');current=null;}
-  }catch{$('notice').textContent='无法读取本地录像，请确认看板服务正在运行。';}
+  }catch{$('notice').textContent='无法读取实战录像，请确认看板服务正在运行。';}
 }
 for(const speed of [.5,1,1.5,2]){
   const b=node('button','',speed+'×');
