@@ -2,3 +2,5 @@
 spirelab/*.py text eol=lf
 # V14 recorded this particular replay module with mixed line endings.
 spirelab/verify_v8.py -text
+archive/*.zip filter=lfs diff=lfs merge=lfs -text
+archive/*.mp4 filter=lfs diff=lfs merge=lfs -text
