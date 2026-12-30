@@ -35,10 +35,10 @@ def replay(record):
 
 
 def audit(run,count,version=8):
-    if version not in (8,9):
+    if version not in (8,9,10):
         raise ValueError("Unsupported version")
     tags=["control",f"v{version}test-blend",f"v{version}test-search"]
-    if version==9:
+    if version>=9:
         tags.insert(0,"control-plain")
     reports=read_reports([run/(tag+".json") for tag in tags])
     groups,paired=match(reports)

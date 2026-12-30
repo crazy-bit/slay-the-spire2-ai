@@ -1,0 +1,4 @@
+# The frozen evaluation manifests compare the exact bytes of these modules.
+spirelab/*.py text eol=lf
+# V14 recorded this particular replay module with mixed line endings.
+spirelab/verify_v8.py -text

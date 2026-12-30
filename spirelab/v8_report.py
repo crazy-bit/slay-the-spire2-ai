@@ -8,7 +8,7 @@ from .compare import match,floor
 
 
 def snapshot_v8(run,version=8):
-    if version not in (8,9):
+    if version not in (8,9,10):
         raise ValueError("Unsupported version")
     prefix=f"v{version}test"
     def stream(name):
@@ -17,7 +17,7 @@ def snapshot_v8(run,version=8):
     result=dict(fit=fit,bc=stream("imitation.jsonl"),deck=stream("deck.jsonl"),
                 groups=[],paired=[],traces=[],trials={},complete=False)
     reports=[]
-    tags=(["control-plain"] if version==9 else [])+["control",prefix+"-blend",prefix+"-search"]
+    tags=(["control-plain"] if version>=9 else [])+["control",prefix+"-blend",prefix+"-search"]
     for tag in tags:
         doc=read(run/(tag+".json"),None)
         if doc is None:
@@ -39,7 +39,7 @@ def snapshot_v8(run,version=8):
                 changed=sum(b["chosen"] not in (None,0) for b in roots),
                 executed=sum(r["replayed"] for r in rows),diverged=sum(r["diverged"] for r in rows))
         for r in done:
-            if not (r["victory"] or ((version==9 or tag!="control") and 3 in r["boss_acts"])):
+            if not (r["victory"] or ((version>=9 or tag!="control") and 3 in r["boss_acts"])):
                 continue
             seed=r["seed"]
             if not re.fullmatch(prefix.upper()+"[0-9]{5}",seed):

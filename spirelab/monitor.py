@@ -16,6 +16,9 @@ FILES={"metrics":"metrics.jsonl","episodes":"episodes.jsonl","evaluations":"eval
        "errors":"errors.jsonl"}
 STATIC={"/":"index.html","/index.html":"index.html","/style.css":"style.css",
         "/v8":"v8.html","/v8.js":"v8.js",
+        "/v14":"v14.html","/v14.js":"v14.js",
+        "/v13":"v13.html","/v13.js":"v13.js",
+        "/v10":"v10.html","/v10.js":"v10.js",
         "/v9":"v9.html","/v9.js":"v9.js",
         "/app.js":"app.js","/scene.js":"scene.js","/mark.svg":"mark.svg"}
 
@@ -113,6 +116,21 @@ class Handler(BaseHTTPRequestHandler):
                 p=WEB/STATIC[u.path]
                 mime="application/javascript" if p.suffix==".js" else mimetypes.guess_type(p.name)[0]
                 return self.send_data(p.read_bytes(),mime or "application/octet-stream")
+            if u.path=="/api/v14":
+                from .v14_report import snapshot as experiment_report
+                doc=experiment_report(RUNS)
+                return self.send_data(json.dumps(doc,ensure_ascii=False,allow_nan=False,
+                                                separators=(",",":")).encode(),"application/json")
+            if u.path=="/api/v13":
+                from .v13_report import snapshot as training_report
+                doc=training_report(RUNS)
+                return self.send_data(json.dumps(doc,ensure_ascii=False,allow_nan=False,
+                                                separators=(",",":")).encode(),"application/json")
+            if u.path=="/api/v10":
+                from .v10_report import snapshot_v10
+                doc=snapshot_v10(RUNS/"iron-a0-v10")
+                return self.send_data(json.dumps(doc,ensure_ascii=False,allow_nan=False,
+                                                separators=(",",":")).encode(),"application/json")
             if u.path=="/api/v9":
                 from .v9_report import snapshot_v9
                 doc=snapshot_v9(RUNS/"iron-a0-v9")

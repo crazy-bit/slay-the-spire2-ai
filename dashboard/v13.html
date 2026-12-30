@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpirePilot Lab · 策略迭代</title>
+<style>
+:root{color-scheme:dark;--paper:#0a1019;--pane:#111b28;--ink:#eef4fc;--dim:#9eaec3;--edge:#283749;--mint:#63e2bf;--blue:#7eb9ff;--gold:#efbd77;--loss:#ff938b}
+*{box-sizing:border-box}body{background:var(--paper);color:var(--ink);margin:0;font:14px/1.65 'Segoe UI','Microsoft Yahei',sans-serif;font-variant-numeric:tabular-nums}
+header{border-bottom:1px solid var(--edge)}main,nav{width:min(1176px,93%);margin:auto}
+nav,.line,.row,.pair,.brand{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+nav{min-height:66px;padding:10px 0}.brand{margin-right:auto;font-size:19px;gap:6px;font-weight:700;letter-spacing:-.5px}svg{display:block}a{color:var(--dim);text-decoration:none}a:hover,em,.up{color:var(--mint)}em{font-style:normal}.down{color:var(--loss)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,38px);line-height:1.25;letter-spacing:-1px}h2{font-size:19px;letter-spacing:.15px}h3{font-size:14px;color:var(--dim);font-weight:500}
+.intro{padding:34px 0 24px}.intro p{margin-top:8px}.line{justify-content:space-between;gap:12px}small,p,summary,footer{color:var(--dim);font-size:13px}.chip{font-size:12px;border:1px solid #345754;background:#152c2e;color:var(--mint);border-radius:20px;padding:4px 13px}
+section,article{background:var(--pane);border:1px solid var(--edge);border-radius:15px;padding:22px;min-width:0}
+section,.grid,.hero{margin-bottom:18px}.grid,.hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.hero{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hero article{position:relative;overflow:hidden}.hero article:last-child{background:linear-gradient(125deg,#143332,#11212b);border-color:#2d5554}
+.num{font-size:38px;letter-spacing:-1px;font-weight:650;line-height:1.5}.num small{margin-left:10px;letter-spacing:0}.bar{display:flex;height:9px;background:#28384a;border-radius:4px;overflow:hidden;margin:14px 0}.bar i{display:block;height:100%}
+select,button,input{font:inherit;color:inherit;max-width:100%;min-width:0;border:1px solid #34485f;border-radius:7px;background:#0c1521;padding:7px 11px}
+button,select,summary,input[type=range]{cursor:pointer}button:hover{border-color:var(--mint)}button:disabled{opacity:.4;cursor:default}
+input[type=range]{accent-color:var(--mint);width:100%;margin:4px 0;padding:0}
+table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right}td,th{border-bottom:1px solid var(--edge);padding:11px 9px}th{font-weight:500;color:var(--dim);font-size:13px}td:first-child,th:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}.table{overflow:auto;margin:14px 0}tbody tr:hover{background:#172536}
+.chart{margin:14px 0}.chart svg{width:100%;height:auto}.big{font-size:23px;font-weight:600;margin:5px 0}.note{margin-top:13px;border-top:1px solid var(--edge);padding-top:12px}
+#track{margin:14px 0 6px;cursor:crosshair}#track svg{width:100%;height:106px}.board{min-height:118px;padding:16px 18px;border-radius:10px;background:#0b141f;margin:15px 0;overflow-wrap:anywhere}
+.pair{gap:7px}.row{gap:10px}.muted{color:var(--dim)}#filter{width:165px}.mono{font:13px Consolas,monospace}footer{padding:4px 0 36px}.warn{color:var(--gold);overflow-wrap:anywhere}.gap{margin-top:14px}
+@media(min-width:761px) and (max-width:1100px){.hero{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:760px){nav{gap:12px;font-size:13px}.brand{width:100%}.hero,.grid{grid-template-columns:1fr;gap:10px}section,article{padding:16px}.hero .num{font-size:29px}.hero article{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px}.hero p{grid-column:1/-1}.intro{padding-top:22px}.line{align-items:flex-start}.big{font-size:19px}.pair,.row{max-width:100%}.chart svg{min-height:86px}#game{width:100%}}
+</style></head><body>
+<header><nav><span class="brand"><svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true"><path fill="#63e2bf" d="M2 30 16 2l4 9-10 19zM14 30l8-15 8 15z"/></svg>SpirePilot <em>Lab</em></span>
+<a href="/">训练总览</a><a href="/v10">V10 对比</a><a href="#training">迭代记录</a><a href="#seeds">测试种子</a></nav></header>
+<main><div class="intro line"><div><h1>铁甲战士 · 通关实验</h1><p>进阶 0　/　从第一幕开始　/　独立测试 1,000 个种子</p></div><div class="pair"><span id="state" class="chip">正在读取</span><button id="refresh">刷新</button></div></div>
+<div class="hero" id="hero"></div>
+<section><div class="line"><h2>通关目标</h2><span id="goal"></span></div><div id="bars"></div><p id="proof"></p></section>
+<section><h2>同一种子的两种打法</h2><div class="table" id="arms"></div><p>直打只取第一条路线。搜索可从同一起点探查其他路线，战败时可回到该场战斗开始前尝试其他出牌方式。结果包含未来信息，只适用于离线规划。每个种子最多贡献一次通关，中断计入总数。</p><p id="cost" class="note"></p></section>
+<section id="training"><h2>训练与选型</h2><div class="table" id="logs"></div><p>同一训练种子会用于对比多组参数。这里按对局次数累计，单独列出验证和试跑。所有训练、调参与试跑胜局均不计入正式测试。</p></section>
+<section id="seeds"><div class="line"><h2>正式测试记录</h2><div class="row"><input id="filter" placeholder="筛选种子" aria-label="筛选种子"><select id="scope" aria-label="筛选结果"><option value="all">全部对局</option><option value="win">搜索通关</option><option value="plain">直打通关</option><option value="lost">未通关</option></select></div></div>
+<div id="games" class="table"></div><div class="line"><small id="page"></small><div class="pair"><button id="prev">上一页</button><button id="next">下一页</button></div></div></section>
+<footer>SpirePilot Lab　·　仅在本机读取实验记录　·　每 30 秒刷新</footer></main><script src="/v13.js"></script></body></html>

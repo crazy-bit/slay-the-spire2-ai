@@ -10,6 +10,22 @@ if(!document.getElementById("offline")){
   latest.href='/v9';
   latest.textContent='V9 对比';
   link.before(latest);
+  const ten=link.cloneNode(false);
+  ten.href='/v10';
+  ten.textContent='V10 对比';
+  latest.before(ten);
+  const experiment=link.cloneNode(false);
+  experiment.href='/v13';
+  experiment.textContent='V13 通关实验';
+  ten.before(experiment);
+  if(['8791','8792','8793','8794'].includes(location.port)){
+    experiment.href='http://127.0.0.1:8795/v13';
+  }
+  if(['8791','8792','8793'].includes(location.port)){
+    fetch('/v10.js').then(r=>{
+      if(r.status===404)ten.href='http://127.0.0.1:8794/v10';
+    }).catch(()=>{});
+  }
   if(['8791','8792'].includes(location.port)){
     fetch('/v9.js').then(r=>{
       if(r.status===404)latest.href='http://127.0.0.1:8793/v9';
