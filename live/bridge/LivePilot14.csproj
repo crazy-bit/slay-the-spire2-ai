@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>LivePilot14</AssemblyName><DebugType>none</DebugType>
+    <BinDir Condition="'$(BinDir)'==''">$(SPIRELAB_BIN)</BinDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="GodotSharp" HintPath="$(BinDir)\GodotSharp.dll" Private="false" />
+    <Reference Include="sts2" HintPath="$(BinDir)\sts2.dll" Private="false" />
+    <None Update="LivePilot14.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

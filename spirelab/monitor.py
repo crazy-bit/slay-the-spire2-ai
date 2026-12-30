@@ -8,6 +8,7 @@ from pathlib import Path
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
+from . import videos
 
 ROOT=Path(__file__).resolve().parents[1]
 RUNS=ROOT/"runs"
@@ -15,6 +16,7 @@ WEB=ROOT/"dashboard"
 FILES={"metrics":"metrics.jsonl","episodes":"episodes.jsonl","evaluations":"evaluations.jsonl",
        "errors":"errors.jsonl"}
 STATIC={"/":"index.html","/index.html":"index.html","/style.css":"style.css",
+        "/videos":"videos.html","/videos.js":"videos.js","/videos.css":"videos.css",
         "/v8":"v8.html","/v8.js":"v8.js",
         "/v14":"v14.html","/v14.js":"v14.js",
         "/v13":"v13.html","/v13.js":"v13.js",
@@ -89,6 +91,7 @@ def snapshot(name="",offsets=None):
 
 
 class Handler(BaseHTTPRequestHandler):
+    hosts=("127.0.0.1","localhost")
     def log_message(self,*args):
         pass
 
@@ -107,11 +110,22 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def do_HEAD(self):
+        if not videos.ROUTE.fullmatch(urlsplit(self.path).path):
+            return self.send_error(404)
+        self.do_GET()
+
     def do_GET(self):
-        if self.headers.get("Host","").split(":")[0] not in ("127.0.0.1","localhost"):
+        if self.headers.get("Host","").split(":")[0] not in self.hosts:
             return self.send_error(403)
         u=urlsplit(self.path)
         try:
+            media=videos.ROUTE.fullmatch(u.path)
+            if media:
+                return videos.stream(self,RUNS,media)
+            if u.path=="/api/videos":
+                return self.send_data(json.dumps(videos.library(RUNS),ensure_ascii=False,
+                                                allow_nan=False).encode(),"application/json")
             if u.path in STATIC:
                 p=WEB/STATIC[u.path]
                 mime="application/javascript" if p.suffix==".js" else mimetypes.guess_type(p.name)[0]

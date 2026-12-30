@@ -18,24 +18,10 @@ if(!document.getElementById("offline")){
   experiment.href='/v13';
   experiment.textContent='V13 通关实验';
   ten.before(experiment);
-  if(['8791','8792','8793','8794'].includes(location.port)){
-    experiment.href='http://127.0.0.1:8795/v13';
-  }
-  if(['8791','8792','8793'].includes(location.port)){
-    fetch('/v10.js').then(r=>{
-      if(r.status===404)ten.href='http://127.0.0.1:8794/v10';
-    }).catch(()=>{});
-  }
-  if(['8791','8792'].includes(location.port)){
-    fetch('/v9.js').then(r=>{
-      if(r.status===404)latest.href='http://127.0.0.1:8793/v9';
-    }).catch(()=>{});
-  }
-  if(location.port==='8791'){
-    fetch('/v8.js').then(r=>{
-      if(r.status===404)link.href='http://127.0.0.1:8792/v8';
-    }).catch(()=>{});
-  }
+  const v14=link.cloneNode(false);
+  v14.href='/v14';
+  v14.textContent='V14 评估';
+  experiment.before(v14);
 }
 const esc=x=>String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const fmt=x=>Number.isFinite(x)?x.toLocaleString('en-US'):'—', fixed=(x,n=1)=>Number.isFinite(x)?x.toFixed(n):'—';
@@ -64,6 +50,12 @@ heart:'M12 21 3 12C-3 4 7 0 12 6c5-6 15-2 9 6z'};
 const icon=(s,w=17)=>'<svg aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[s]+'"/></svg>';
 const nav={overview:['训练总览','grid'],episodes:['对局记录','file'],evaluation:['模型评估','bars'],performance:['运行性能','cpu']};
 $('nav').innerHTML=Object.entries(nav).map(([k,[title,i]])=>'<a href="#'+k+'">'+icon(i,18)+title+'</a>').join('');
+if (!$('offline')) {
+ const watch=document.createElement('a');
+ watch.href='/videos';
+ watch.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>实战录像';
+ $('nav').append(watch);
+}
 $('refresh').innerHTML=icon('refresh',18);$('folder').innerHTML=icon('layer');$('export').innerHTML=icon('download')+'导出数据';$('close').innerHTML=icon('close',22);
 const charts={floors:'平均到达层数',pass:'第一幕通过率',pass2:'第二幕通过率',wins:'整局通关率',reward_per_step:'平均每步奖励',loss:'每战掉血',entropy:'策略熵',policy_loss:'Actor 损失',value_loss:'Critic 损失',approx_kl:'近似 KL',steps_per_s:'训练速度',grad_norm:'梯度范数',episodes:'累计对局数'};
 const options=(obj)=>Object.entries(obj).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v)+'</option>').join('');
@@ -374,7 +366,8 @@ async function refresh(){
   data=d;requested=d.name;$('run').value=requested;$('warning').textContent='';$('dot').className='on';$('network').textContent='实时连接';
   if(!offline&&location.search!=='?run='+encodeURIComponent(d.name))history.replaceState(null,'','?run='+encodeURIComponent(d.name)+location.hash);
   aggregate();render();
-  if(offline)$('network').textContent='离线快照';
+   if(offline)$('network').textContent='离线快照';
+   else if(d.published)$('network').textContent='同步于 '+new Date(d.published*1000).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
  }catch(e){
   if(id!==seq)return;
   $('warning').textContent='暂时无法更新 · '+e.message+'，5 秒后自动重试。';

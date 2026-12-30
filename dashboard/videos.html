@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实战录像 · SpirePilot Lab</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/videos.css">
+</head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="/"><img width="34" height="34" src="/mark.svg" alt="">SpirePilot <b>Lab</b></a>
+<nav aria-label="主要页面"><a href="/">训练总览</a><a href="/#episodes">对局记录</a><a href="/v14">V14 评估</a><a href="/videos" class="active" aria-current="page">实战录像</a></nav>
+<div class="connect"><span id="dot" class="on"></span>本地录像库</div>
+</div></header>
+<main class="wrap">
+<div class="heading"><h1>实战录像</h1><button type="button" class="btn" id="refresh">刷新列表</button></div>
+<p id="notice" role="status">正在读取本地录像…</p>
+<div id="viewer" hidden>
+<div class="cinema">
+<section class="player">
+<video id="video" controls playsinline preload="metadata" aria-label="游戏实测录像"></video>
+<div class="info"><div><div class="summary"><h2 id="name"></h2><span id="result"></span></div>
+<p id="facts"></p></div>
+<a id="download" class="btn" download><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>下载 MP4</a></div>
+</section>
+<aside><div class="chapterHead"><h2>楼层导航</h2><small id="count"></small></div>
+<div id="chapters" aria-label="跳转到楼层"></div>
+<div class="speed"><span>播放速度</span><div id="rates" role="group" aria-label="播放速度"></div></div>
+</aside>
+</div>
+<div class="collection"><h2>全部录像 <small id="total"></small></h2>
+<input type="search" id="search" placeholder="搜索种子、角色或版本" aria-label="搜索录像"></div>
+<div id="library"></div>
+</div>
+<footer><span>SpirePilot Lab · Windows 客户端</span><span>仅保存在本机 · 无音轨</span></footer>
+</main>
+<script src="/videos.js"></script>
+</body></html>
